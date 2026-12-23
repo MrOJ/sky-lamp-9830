@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "none",
+    "strict": true,
+    "outFile": "dist/game.js",
+    "noEmitOnError": true
+  },
+  "files": ["src/physics.ts", "src/pixel.ts", "src/scene.ts", "src/audio.ts", "src/main.ts"]
+}

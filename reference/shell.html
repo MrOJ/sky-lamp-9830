@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>云端修灯</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        background: #192654;
+        color: #fff7da;
+        overflow: hidden;
+        font:
+          bold 16px system-ui,
+          sans-serif;
+      }
+      canvas {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+      }
+      header,
+      footer,
+      #notice,
+      #pad {
+        position: fixed;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        top: max(20px, env(safe-area-inset-top));
+        left: max(3%, env(safe-area-inset-left));
+        right: max(3%, env(safe-area-inset-right));
+      }
+      .brand {
+        margin-right: auto;
+        text-shadow: 0 3px #162049;
+        letter-spacing: 2px;
+        font-size: clamp(18px, 2vw, 30px);
+      }
+      small {
+        display: block;
+        letter-spacing: 1px;
+        font-size: 13px;
+        color: #ffda92;
+        margin-top: 4px;
+      }
+      .panel,
+      button {
+        background: #151b40eb;
+        border: 2px solid #7886bf;
+        box-shadow:
+          0 3px #111534,
+          inset 0 2px #404f83;
+        border-radius: 12px;
+      }
+      button {
+        display: grid;
+        place-items: center;
+        height: 46px;
+        min-width: 46px;
+      }
+      button:active,
+      button.down {
+        transform: translateY(2px);
+        background: #46649a;
+        box-shadow: none;
+      }
+      button:focus-visible {
+        outline: 3px solid #ffe884;
+      }
+      #bag {
+        display: flex;
+        align-items: center;
+        height: 46px;
+        gap: 10px;
+        padding: 0 15px;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+      }
+      #bag i {
+        display: inline-block;
+        background: #44517f;
+        width: 12px;
+        height: 16px;
+        border: 2px solid #8191c7;
+        border-radius: 5px;
+        box-shadow:
+          0 -3px #d4b584,
+          0 3px #d4b584;
+      }
+      #bag i.lit {
+        background: #fff8b1;
+        border-color: #ffb852;
+        box-shadow:
+          0 0 12px #ffbd31,
+          0 -3px #ffb852,
+          0 3px #ffb852;
+      }
+      #amount {
+        margin-left: 5px;
+      }
+      #fuel {
+        color: #ffd568;
+        border-left: 1px solid #817fa4;
+        padding-left: 12px;
+      }
+      #notice {
+        background: #181b42c9;
+        white-space: nowrap;
+        border-radius: 16px;
+        font-size: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 22%;
+        padding: 7px 15px;
+      }
+      #notice:empty,
+      [hidden] {
+        display: none !important;
+      }
+      footer,
+      #pad {
+        bottom: max(5%, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      footer {
+        font-size: 14px;
+        gap: 8px;
+        text-shadow: 0 2px 2px #22274b;
+        background: #141b3ed1;
+        padding: 10px 18px;
+        border-radius: 14px;
+      }
+      kbd {
+        color: #fff4d1;
+        font: bold 14px system-ui;
+        background: #364575;
+        border: 1px solid #98a9cf;
+        border-bottom-width: 3px;
+        padding: 3px 8px;
+        border-radius: 7px;
+      }
+      #pad {
+        display: none;
+        width: 90%;
+        gap: 12px;
+      }
+      #pad button {
+        height: 62px;
+        width: 62px;
+        border-radius: 20px;
+        font-size: 28px;
+      }
+      #jump,
+      #resume {
+        margin-left: auto;
+        color: #412638;
+        background: #ffc667;
+        border-color: #fff3bc;
+        box-shadow:
+          0 4px #ad593e,
+          inset 0 -4px #fa9645;
+      }
+      #jump.down {
+        background: #fa9645;
+      }
+      #modal {
+        position: fixed;
+        inset: 0;
+        background: #0a123875;
+        display: grid;
+        place-items: center;
+      }
+      article {
+        text-align: center;
+        min-width: min(88vw, 320px);
+        padding: 28px;
+      }
+      article h1 {
+        margin: 0 0 10px;
+      }
+      article p {
+        font-size: 15px;
+        color: #ffdd9b;
+        margin: 0 0 20px;
+      }
+      article button {
+        width: 100%;
+        margin-top: 14px;
+      }
+      @media (pointer: coarse), (max-width: 740px) {
+        #pad {
+          display: flex;
+        }
+        footer {
+          display: none;
+        }
+      }
+      @media (max-width: 600px), (max-height: 500px) {
+        header {
+          gap: 6px;
+          top: max(12px, env(safe-area-inset-top));
+        }
+        #bag {
+          gap: 6px;
+          padding: 0 9px;
+          font-size: 14px;
+          height: 40px;
+        }
+        #bag i {
+          width: 9px;
+          height: 12px;
+        }
+        #amount {
+          margin-left: 0;
+        }
+        #fuel {
+          padding-left: 7px;
+        }
+        button {
+          min-width: 39px;
+          height: 40px;
+        }
+        small {
+          font-size: 11px;
+        }
+        #notice {
+          font-size: 13px;
+        }
+        article {
+          padding: 16px;
+        }
+      }
+      @media (max-height: 500px) {
+        #pad button {
+          height: 46px;
+          width: 52px;
+        }
+        #pad {
+          bottom: 3%;
+        }
+        footer {
+          bottom: 2%;
+        }
+      }
+      @media (max-width: 355px) {
+        #bag i {
+          display: none;
+        }
+      }
+      @media (orientation: portrait) {
+        #notice {
+          top: 14%;
+        }
+      }
+      body:has(#modal:not([hidden])) :is(#pad, footer, #notice) {
+        display: none;
+      }
+      #stars {
+        color: #9efff5;
+        letter-spacing: 0;
+      }
+      #sound {
+        font-size: 14px;
+        padding: 0 12px;
+        color: #d0d8f6;
+      }
+      [aria-pressed='true'] {
+        background: #20445e;
+        color: #abfff6 !important;
+        border-color: #78dece;
+      }
+      #rating {
+        color: #fff2bf;
+        font-size: 14px;
+      }
+      #summary {
+        margin-bottom: 6px;
+      }
+      #result {
+        color: #9afff1;
+      }
+      #modal.won {
+        background: #0e183741;
+      }
+      .won article {
+        border-color: #e7ac77;
+        background: linear-gradient(#313364f5, #101a42fa);
+        box-shadow:
+          inset 0 0 0 5px #151d40,
+          0 12px 48px #14132f88;
+      }
+      .won h1 {
+        color: #ffdf95;
+        letter-spacing: 4px;
+        text-shadow: 0 3px #7b364f;
+      }
+      #festival {
+        display: flex;
+        justify-content: center;
+        gap: 28px;
+        height: 52px;
+      }
+      #festival i {
+        position: relative;
+        background: #ffda6c;
+        width: 16px;
+        height: 25px;
+        box-shadow:
+          5px 0 #f78046,
+          -5px 0 #f78046,
+          0 -4px #ad5052,
+          0 4px #ad5052,
+          0 0 23px #ffac55;
+      }
+      #festival i:after {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 29px;
+        width: 4px;
+        height: 8px;
+        background: #ffaf6b;
+      }
+      #festival i:nth-child(2) {
+        transform: translateY(-6px);
+      }
+      @media (max-width: 600px) {
+        #sound {
+          font-size: 12px;
+          padding: 0 6px;
+        }
+        .brand {
+          letter-spacing: 0;
+        }
+        small {
+          letter-spacing: 0;
+          white-space: nowrap;
+        }
+        #bag {
+          padding: 0 6px;
+          gap: 5px;
+        }
+      }
+      @media (max-width: 375px) {
+        #bag i {
+          display: none;
+        }
+      }
+      @media (max-height: 420px) {
+        article h1 {
+          font-size: 22px;
+          margin-bottom: 4px;
+        }
+        article p {
+          font-size: 13px;
+          margin-bottom: 5px;
+        }
+        article button {
+          margin-top: 8px;
+          height: 35px;
+        }
+        #festival {
+          height: 37px;
+          transform: scale(0.75);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" aria-label="云端修灯平台跳跃游戏"></canvas>
+    <header>
+      <div class="brand">
+        云端修灯<small><span id="stage"></span>　<span id="stars"></span></small>
+      </div>
+      <div id="bag" class="panel" aria-label="点灯进度与随身灯芯">
+        <i></i><i></i><i></i><span id="amount"></span><span id="fuel"></span>
+      </div>
+      <button id="sound" title="切换音效 (M)" aria-label="开启音效">音效 关</button>
+      <button id="pause" aria-label="暂停">Ⅱ</button>
+    </header>
+    <div id="notice" role="status"></div>
+    <footer>
+      <kbd>←</kbd><kbd>→</kbd>移动　<kbd>空格</kbd>跳跃　<kbd>M</kbd>音效　<kbd>Esc</kbd>暂停
+    </footer>
+    <div id="pad">
+      <button id="left" aria-label="左移">◀</button><button id="right" aria-label="右移">▶</button
+      ><button id="jump" aria-label="跳跃">↑</button>
+    </div>
+    <div id="modal" hidden>
+      <article class="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+        <div id="festival" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1 id="heading"></h1>
+        <p id="rating"></p>
+        <p id="summary"></p>
+        <p id="result"></p>
+        <button id="soundPause">音效 关</button>
+        <button id="resume">继续巡灯</button><button id="reset">重新开始</button>
+      </article>
+    </div>
+    <script>
+      /* game */
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+exit 0
+$ uname -m
+arm64
+exit 0
+$ node -v
+v26.13.1
+exit 0
+$ npm -v
+11.20.0
+exit 0
+$ npm ci --ignore-scripts --no-fund --no-audit
+
+added 1 package in 163ms
+exit 0
+$ npm test
+
+> sky-lamp@1.0.0 test
+> npm run build && node --test tests/physics.test.mjs
+
+
+> sky-lamp@1.0.0 build
+> tsc && node build.mjs
+
+✔ one-way top, upward pass, horizontal miss, high speed crossing (0.484458ms)
+✔ moving support carries the player for two full cycles (4.54625ms)
+✔ wick retained on fall, no repeat pickup, lamp checkpoint survives fall (0.139333ms)
+✔ exit quotas, cross-level reset and exactly three lamps to win (0.093208ms)
+✔ optional stars persist through a fall and transition but count only once per stage (0.097916ms)
+✔ one landing cue per contact, with a dedicated sound for boarding (0.660666ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.101833
+exit 0
+$ npm run verify
+
+> sky-lamp@1.0.0 verify
+> node tests/browser.mjs
+
+Chrome/159.0.8154.113
+PCM peaks [["jump",0.1339],["land",0.1753],["step",0.0523],["board",0.2127],["wick",0.2647],["star",0.1276],["lamp",0.3689],["fall",0.1177],["locked",0.1551],["next",0.2642],["won",0.322],["enable",0.2346],["pause",0.0665],["resume",0.0671]]
+keyboard jump peak 0.1335398256778717 muted peak 0
+keyboard 1280x720 stages=2 lamps=3 stars=5 falls=1 phase=won pause/replay=ok
+touch jump peak 0.13387249410152435 muted peak 0
+touch 390x844 stages=2 lamps=3 stars=6 falls=0 phase=won pause/replay=ok
+No page exceptions or external HTTP requests.
+exit 0
+Clean build matches dist/game.js
+Clean build matches dist/index.html
